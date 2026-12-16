@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 export type FolderProject = {
   id: string;
@@ -121,8 +121,7 @@ export function FolderProjectCard({
             </span>
 
             <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#1c1c1c] text-white transition-transform duration-300 group-hover:scale-105 dark:bg-white dark:text-[#1c1c1c]">
-              <ArrowRight className="h-4 w-4 transition-all duration-300 group-hover:hidden" />
-              <ArrowUpRight className="hidden h-4 w-4 transition-all duration-300 group-hover:block" />
+              <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:-rotate-45" />
             </span>
           </div>
         </div>

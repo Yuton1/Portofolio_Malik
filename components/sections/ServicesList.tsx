@@ -104,33 +104,35 @@ function ServiceRow({ item }: { item: ServiceItem }) {
         </p>
       </div>
 
-      {/* Center Preview Card (pops up and follows cursor slightly) */}
+      {/* Center Preview Card (slides up from bottom and shifts slightly with cursor) */}
       <div
         aria-hidden="true"
-        style={{
-          transform: `translate3d(calc(-50% + ${shift.x}px), ${
-            shift.y + (hovered ? 0 : 28)
-          }px, 0) scale(${hovered ? 1 : 0.92})`,
-        }}
-        className={`pointer-events-none absolute bottom-2 left-[44%] z-20 hidden h-28 w-44 rounded-xl border border-white/15 bg-[#121212] p-3.5 shadow-2xl transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:flex lg:flex-col lg:justify-between ${
-          hovered ? "opacity-100" : "opacity-0"
-        }`}
+        className="pointer-events-none absolute inset-y-0 left-[44%] z-20 hidden w-56 -translate-x-1/2 items-end justify-center overflow-hidden lg:flex"
       >
-        <div className="flex items-center justify-between">
-          <span className="text-[10px] uppercase tracking-[0.18em] text-white/45">
-            {item.number}
-          </span>
-          <span
-            className="h-2.5 w-2.5 rounded-full"
-            style={{ backgroundColor: item.previewAccent }}
-          />
-        </div>
+        <div
+          style={{
+            transform: `translate3d(${shift.x}px, ${
+              hovered ? shift.y : 120
+            }px, 0)`,
+          }}
+          className="flex h-28 w-44 flex-col justify-between rounded-t-xl border border-b-0 border-white/15 bg-[#121212] p-3.5 shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] uppercase tracking-[0.18em] text-white/45">
+              {item.number}
+            </span>
+            <span
+              className="h-2.5 w-2.5 rounded-full"
+              style={{ backgroundColor: item.previewAccent }}
+            />
+          </div>
 
-        <div className="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-2">
-          <p className="text-xs font-medium text-white">
-            {item.previewLabel}
-          </p>
-          <p className="mt-0.5 text-[10px] text-white/45">{item.title}</p>
+          <div className="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-2">
+            <p className="text-xs font-medium text-white">
+              {item.previewLabel}
+            </p>
+            <p className="mt-0.5 text-[10px] text-white/45">{item.title}</p>
+          </div>
         </div>
       </div>
 
