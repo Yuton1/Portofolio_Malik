@@ -3,6 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 
 import { Hero } from "@/components/sections/Hero";
 import { FeaturedProjects } from "@/components/site/FeaturedProjects";
+import { ServicesList } from "@/components/sections/ServicesList";
 
 export default function HomePage() {
   return (
@@ -36,75 +37,7 @@ export default function HomePage() {
             </h2>
           </div>
 
-          <div className="grid border-t border-black/10 dark:border-white/10 md:grid-cols-2">
-            {/* Graphic Design */}
-            <div className="border-b border-black/10 py-8 dark:border-white/10 md:border-r md:pr-10">
-              <span className="mb-6 block text-sm text-black/30 dark:text-white/30">
-                01
-              </span>
-
-              <h3 className="text-2xl font-semibold">
-                Graphic Design
-              </h3>
-
-              <p className="mt-4 max-w-md text-sm leading-7 text-black/40 dark:text-white/40">
-                Posters, social media content,
-                banners, promotional materials, and
-                other visual communication assets.
-              </p>
-            </div>
-
-            {/* Branding */}
-            <div className="border-b border-black/10 py-8 dark:border-white/10 md:pl-10">
-              <span className="mb-6 block text-sm text-black/30 dark:text-white/30">
-                02
-              </span>
-
-              <h3 className="text-2xl font-semibold">
-                Branding
-              </h3>
-
-              <p className="mt-4 max-w-md text-sm leading-7 text-black/40 dark:text-white/40">
-                Visual identities and brand assets
-                designed to create a consistent and
-                recognizable presence.
-              </p>
-            </div>
-
-            {/* Social Media */}
-            <div className="border-b border-black/10 py-8 dark:border-white/10 md:border-r md:pr-10">
-              <span className="mb-6 block text-sm text-black/30 dark:text-white/30">
-                03
-              </span>
-
-              <h3 className="text-2xl font-semibold">
-                Social Media Design
-              </h3>
-
-              <p className="mt-4 max-w-md text-sm leading-7 text-black/40 dark:text-white/40">
-                Engaging visual content for Instagram,
-                Facebook, YouTube, and other digital
-                platforms.
-              </p>
-            </div>
-
-            {/* UI / UX */}
-            <div className="border-b border-black/10 py-8 dark:border-white/10">
-              <span className="mb-6 block text-sm text-black/30 dark:text-white/30">
-                04
-              </span>
-
-              <h3 className="text-2xl font-semibold">
-                UI / UX Design
-              </h3>
-
-              <p className="mt-4 max-w-md text-sm leading-7 text-black/40 dark:text-white/40">
-                Clean and intuitive interfaces focused
-                on usability, hierarchy, and a strong
-                visual experience.
-              </p>
-            </div>
-          </div>
+          <ServicesList />
         </div>
       </section>
 
