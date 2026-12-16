@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import {
   motion,
@@ -8,6 +8,64 @@ import {
   useScroll,
   useTransform,
 } from "framer-motion";
+
+const SHUFFLE_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+
+function ShuffleText({
+  text,
+  delay = 300,
+  speed = 28,
+}: {
+  text: string;
+  delay?: number;
+  speed?: number;
+}) {
+  const shouldReduceMotion = useReducedMotion();
+  const [display, setDisplay] = useState(text);
+
+  useEffect(() => {
+    if (shouldReduceMotion) {
+      setDisplay(text);
+      return;
+    }
+
+    let frame = 0;
+    let intervalId: ReturnType<typeof setInterval> | null = null;
+    const step = Math.max(0.35, text.length / 26);
+
+    const timeoutId = setTimeout(() => {
+      intervalId = setInterval(() => {
+        frame += step;
+        const lockedCount = Math.floor(frame);
+
+        setDisplay(
+          text
+            .split("")
+            .map((char, idx) => {
+              if (char === " ") return " ";
+              if (idx < lockedCount) return char;
+              return SHUFFLE_CHARS[
+                Math.floor(Math.random() * SHUFFLE_CHARS.length)
+              ];
+            })
+            .join("")
+        );
+
+        if (lockedCount >= text.length && intervalId) {
+          clearInterval(intervalId);
+          setDisplay(text);
+        }
+      }, speed);
+    }, delay);
+
+    return () => {
+      clearTimeout(timeoutId);
+      if (intervalId) clearInterval(intervalId);
+    };
+  }, [text, delay, speed, shouldReduceMotion]);
+
+  return <>{display}</>;
+}
 
 export function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -32,7 +90,7 @@ export function Hero() {
   return (
     <section
       ref={sectionRef}
-      className="relative flex min-h-screen items-center overflow-hidden px-6 pb-20 pt-32 md:px-10"
+      className="relative flex min-h-screen flex-col justify-end overflow-hidden px-6 pb-10 pt-32 md:px-10 md:pb-12"
     >
       {/* Background Layer dengan Intro Zoom-out */}
       <motion.div
@@ -71,6 +129,46 @@ export function Hero() {
           className="object-cover object-bottom"
         />
       </motion.div>
+
+      {/* Bottom Readability Scrim */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-72 bg-gradient-to-t from-black/75 via-black/30 to-transparent"
+      />
+
+      {/* Bottom Left Name & Bottom Right Copy */}
+      <div className="relative z-10 mx-auto flex w-full max-w-[1600px] flex-col justify-between gap-8 md:flex-row md:items-end">
+        <h1 className="text-4xl leading-none tracking-tight text-white sm:text-5xl lg:text-6xl">
+          <span className="font-light">
+            <ShuffleText text="AHSAN" delay={300} />
+          </span>{" "}
+          <span className="font-bold">
+            <ShuffleText text="MALIK" delay={450} />
+          </span>
+        </h1>
+
+        <div className="max-w-lg md:text-right">
+          <p className="text-2xl leading-[1.15] tracking-tight text-white sm:text-3xl lg:text-[2.25rem]">
+            <span className="font-bold">
+              <ShuffleText text="I turn ideas" delay={350} />
+            </span>{" "}
+            <span className="font-light">
+              <ShuffleText
+                text="into meaningful visual experiences."
+                delay={500}
+              />
+            </span>
+          </p>
+
+          <p className="mt-4 text-xs leading-relaxed text-white/75 sm:text-sm">
+            <ShuffleText
+              text="Multidisciplinary Designer specializing in Graphic Design, Motion Design, UI/UX, and Web Development."
+              delay={650}
+              speed={20}
+            />
+          </p>
+        </div>
+      </div>
     </section>
   );
 }

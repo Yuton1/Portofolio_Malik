@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { ThemeToggle } from "./ThemeToggle";
+import { usePixelTransition } from "./PixelTransition";
 import Image from "next/image";
 
 const navigation = [
@@ -102,6 +103,25 @@ export function Navbar() {
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const shouldReduceMotion = useReducedMotion();
+  const { navigate } = usePixelTransition();
+
+  const handleNavClick = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    href: string
+  ) => {
+    if (
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    ) {
+      return;
+    }
+    event.preventDefault();
+    setIsMenuOpen(false);
+    navigate(href);
+  };
 
   const pillTransition = shouldReduceMotion
     ? { duration: 0 }
@@ -142,7 +162,7 @@ export function Navbar() {
             <Link
               href="/"
               aria-label="Ahsan Malik homepage"
-              onClick={() => setIsMenuOpen(false)}
+              onClick={(e) => handleNavClick(e, "/")}
               className="group relative flex h-11 w-11 items-center justify-center rounded-full outline-none"
             >
               <motion.span
@@ -185,6 +205,7 @@ export function Navbar() {
                 <Link
                   href={item.href}
                   aria-current={active ? "page" : undefined}
+                  onClick={(e) => handleNavClick(e, item.href)}
                   className={`
                     relative isolate rounded-full
                     px-5 py-2.5 text-sm font-medium
@@ -226,6 +247,7 @@ export function Navbar() {
         <div className="relative z-10 flex h-[62px] items-center rounded-full bg-white px-2 dark:bg-[#1c1c1c]">
           <Link
             href="/contact"
+            onClick={(e) => handleNavClick(e, "/contact")}
             className="group flex items-center gap-1.5"
           >
             <span className="rounded-full bg-[#ff5a1f] px-5 py-2.5 text-sm font-semibold text-black transition-all duration-300 group-hover:bg-[#ff713d]">
@@ -263,7 +285,7 @@ export function Navbar() {
           <Link
             href="/"
             aria-label="Ahsan Malik homepage"
-            onClick={() => setIsMenuOpen(false)}
+            onClick={(e) => handleNavClick(e, "/")}
             className="group relative flex h-11 w-11 items-center justify-center rounded-full outline-none"
           >
             <Image
@@ -334,7 +356,7 @@ export function Navbar() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 tabIndex={isMenuOpen ? 0 : -1}
-                onClick={() => setIsMenuOpen(false)}
+                onClick={(e) => handleNavClick(e, item.href)}
                 className={`
                   relative isolate rounded-xl
                   px-4 py-4 text-sm font-medium
@@ -362,7 +384,7 @@ export function Navbar() {
           <Link
             href="/contact"
             tabIndex={isMenuOpen ? 0 : -1}
-            onClick={() => setIsMenuOpen(false)}
+            onClick={(e) => handleNavClick(e, "/contact")}
             className="
               mt-3 rounded-full bg-[#ff5a1f]
               px-5 py-4 text-center text-sm font-semibold

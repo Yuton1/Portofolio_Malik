@@ -4,6 +4,7 @@ import { IntroLoader } from "@/components/layout/IntroLoader";
 import { Footer } from "@/components/layout/Footer";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SmoothScrollProvider } from "@/components/layout/SmoothScrollProvider";
+import { PixelTransitionProvider } from "@/components/layout/PixelTransition";
 
 export default function SiteLayout({
   children,
@@ -16,14 +17,14 @@ export default function SiteLayout({
         <IntroLoader />
 
         <Suspense fallback={null}>
-          <Navbar />
-        </Suspense>
+          <PixelTransitionProvider>
+            <Navbar />
 
-        <main>
-          <Suspense fallback={<div className="min-h-screen" />}>
-            <SmoothScrollProvider>{children}</SmoothScrollProvider>
-          </Suspense>
-        </main>
+            <main>
+              <SmoothScrollProvider>{children}</SmoothScrollProvider>
+            </main>
+          </PixelTransitionProvider>
+        </Suspense>
 
         <Footer />
       </div>
