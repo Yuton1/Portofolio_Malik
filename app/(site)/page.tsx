@@ -5,6 +5,7 @@ import { Hero } from "@/components/sections/Hero";
 import { ClientMarquee } from "@/components/layout/ClientMarquee";
 import { FeaturedProjects } from "@/components/site/FeaturedProjects";
 import { ServicesList } from "@/components/sections/ServicesList";
+import { ProcessRoadmap } from "@/components/sections/ProcessRoadmap";
 
 export default function HomePage() {
   return (
@@ -42,6 +43,8 @@ export default function HomePage() {
           <ServicesList />
         </div>
       </section>
+
+      <ProcessRoadmap />
 
       {/* =====================================================
           CTA
