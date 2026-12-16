@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -10,9 +11,15 @@ export default function SiteLayout({
   return (
     <ThemeProvider>
       <div className="min-h-screen bg-white text-[#1c1c1c] transition-colors duration-300 dark:bg-[#1c1c1c] dark:text-white">
-        <Navbar />
+        <Suspense fallback={null}>
+          <Navbar />
+        </Suspense>
 
-        <main>{children}</main>
+        <main>
+          <Suspense fallback={<div className="min-h-screen" />}>
+            {children}
+          </Suspense>
+        </main>
 
         <Footer />
       </div>

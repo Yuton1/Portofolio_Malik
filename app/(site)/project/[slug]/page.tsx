@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -37,7 +38,17 @@ type MediaWithUrl = MediaItem & {
   signedUrl: string | null;
 };
 
-export default async function ProjectDetailPage({
+export default function ProjectDetailPage({
+  params,
+}: ProjectPageProps) {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#1c1c1c]" />}>
+      <ProjectDetailContent params={params} />
+    </Suspense>
+  );
+}
+
+async function ProjectDetailContent({
   params,
 }: ProjectPageProps) {
   await connection();
