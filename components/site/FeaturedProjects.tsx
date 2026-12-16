@@ -3,6 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { FolderProjectCard } from "@/components/site/FolderProjectCard";
 
 type Project = {
   id: string;
@@ -26,7 +27,7 @@ export async function FeaturedProjects() {
     .order("year", {
       ascending: false,
     })
-    .limit(6);
+    .limit(4);
 
   if (error) {
     console.error(
@@ -83,36 +84,42 @@ export async function FeaturedProjects() {
   }
 
   const adminSupabase = createAdminClient();
+  const projectIds = projects.map((p) => p.id);
+
+  const { data: mediaRows } = await supabase
+    .from("project_media")
+    .select("project_id, url, display_order")
+    .in("project_id", projectIds)
+    .eq("type", "image")
+    .order("display_order", { ascending: true });
+
+  const mediaByProject = new Map<string, string[]>();
+  for (const row of mediaRows ?? []) {
+    const list = mediaByProject.get(row.project_id) ?? [];
+    if (!list.includes(row.url)) list.push(row.url);
+    mediaByProject.set(row.project_id, list);
+  }
 
   const projectsWithImages = await Promise.all(
     projects.map(async (project) => {
-      if (!project.cover_image) {
-        return {
-          ...project,
-          coverUrl: null,
-        };
+      const paths: string[] = [];
+      if (project.cover_image) paths.push(project.cover_image);
+      for (const url of mediaByProject.get(project.id) ?? []) {
+        if (!paths.includes(url)) paths.push(url);
       }
 
-      const {
-        data: signedData,
-        error: signedError,
-      } = await adminSupabase.storage
-        .from("portfolio-media")
-        .createSignedUrl(
-          project.cover_image,
-          3600
-        );
-
-      if (signedError) {
-        console.error(
-          "Cover image signed URL error:",
-          signedError.message
-        );
-      }
+      const signedUrls = await Promise.all(
+        paths.slice(0, 3).map(async (path) => {
+          const { data: signedData } = await adminSupabase.storage
+            .from("portfolio-media")
+            .createSignedUrl(path, 3600);
+          return signedData?.signedUrl ?? null;
+        })
+      );
 
       return {
         ...project,
-        coverUrl: signedData?.signedUrl ?? null,
+        images: signedUrls.filter((u): u is string => Boolean(u)),
       };
     })
   );
@@ -164,155 +171,13 @@ export async function FeaturedProjects() {
 
         {/* Projects Grid */}
         <div className="grid gap-8 md:grid-cols-2">
-          {projectsWithImages.map(
-            (project, index) => (
-              <Link
-                key={project.id}
-                href={`/project/${project.slug}`}
-                className={`group block ${
-                  index === 0
-                    ? "md:col-span-2"
-                    : ""
-                }`}
-              >
-                {/* Image */}
-                <div
-                  className={`
-                    relative overflow-hidden
-                    rounded-3xl
-                    border
-                    border-black/10
-                    bg-black/[0.03]
-                    transition-colors duration-300
-                    dark:border-white/10
-                    dark:bg-white/[0.03]
-                    ${
-                      index === 0
-                        ? "aspect-[16/8]"
-                        : "aspect-[16/10]"
-                    }
-                  `}
-                >
-                  {project.coverUrl ? (
-                    <img
-                      src={project.coverUrl}
-                      alt={project.title}
-                      loading={
-                        index === 0
-                          ? "eager"
-                          : "lazy"
-                      }
-                      className="
-                        h-full w-full
-                        object-cover
-                        transition duration-700
-                        group-hover:scale-[1.03]
-                      "
-                    />
-                  ) : (
-                    <div
-                      className="
-                        flex h-full
-                        items-center justify-center
-                        bg-black/[0.03]
-                        dark:bg-white/[0.03]
-                      "
-                    >
-                      <span className="text-sm text-black/30 dark:text-white/30">
-                        No cover image
-                      </span>
-                    </div>
-                  )}
-
-                  {/* Overlay */}
-                  <div
-                    className="
-                      absolute inset-0
-                      bg-black/0
-                      transition duration-500
-                      group-hover:bg-black/20
-                    "
-                  />
-
-                  {/* Arrow */}
-                  <div
-                    className="
-                      absolute right-5 top-5
-                      flex h-12 w-12
-                      translate-y-2
-                      items-center justify-center
-                      rounded-full
-                      bg-white
-                      text-black
-                      opacity-0
-                      transition duration-500
-                      group-hover:translate-y-0
-                      group-hover:opacity-100
-                    "
-                  >
-                    <ArrowUpRight className="h-5 w-5" />
-                  </div>
-                </div>
-
-                {/* Project Info */}
-                <div className="mt-5">
-                  <div
-                    className="
-                      mb-2 flex flex-wrap
-                      items-center gap-2
-                      text-xs uppercase
-                      tracking-[0.15em]
-                      text-black/40
-                      dark:text-white/40
-                    "
-                  >
-                    {project.category && (
-                      <span>
-                        {project.category}
-                      </span>
-                    )}
-
-                    {project.category &&
-                      project.year && (
-                        <span>•</span>
-                      )}
-
-                    {project.year && (
-                      <span>
-                        {project.year}
-                      </span>
-                    )}
-                  </div>
-
-                  <h3
-                    className="
-                      text-2xl font-semibold
-                      tracking-tight
-                      transition-colors duration-300
-                      group-hover:text-[#ff5a1f]
-                      md:text-3xl
-                    "
-                  >
-                    {project.title}
-                  </h3>
-
-                  {project.description && (
-                    <p
-                      className="
-                        mt-2 max-w-2xl
-                        line-clamp-2
-                        text-sm leading-6
-                        text-black/40
-                        dark:text-white/40
-                      "
-                    >
-                      {project.description}
-                    </p>
-                  )}
-                </div>
-              </Link>
-            )
-          )}
+          {projectsWithImages.map((project, index) => (
+            <FolderProjectCard
+              key={project.id}
+              project={project}
+              priority={index < 2}
+            />
+          ))}
         </div>
 
         {/* Mobile Link */}

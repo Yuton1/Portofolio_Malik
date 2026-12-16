@@ -80,6 +80,7 @@ type Dot = {
   oy: number;
   x: number;
   y: number;
+  glow: number;
 };
 
 function MalikGravityDots() {
@@ -151,14 +152,14 @@ function MalikGravityDots() {
       offCtx.restore();
 
       const imageData = offCtx.getImageData(0, 0, width, height).data;
-      const spacing = 10;
+      const spacing = 9;
       const nextDots: Dot[] = [];
 
-      for (let y = 5; y < height; y += spacing) {
-        for (let x = 5; x < width; x += spacing) {
+      for (let y = 4; y < height; y += spacing) {
+        for (let x = 4; x < width; x += spacing) {
           const alpha = imageData[(y * width + x) * 4 + 3];
           if (alpha > 128) {
-            nextDots.push({ ox: x, oy: y, x, y });
+            nextDots.push({ ox: x, oy: y, x, y, glow: 0 });
           }
         }
       }
@@ -168,37 +169,57 @@ function MalikGravityDots() {
 
     const drawFrame = () => {
       ctx.clearRect(0, 0, width, height);
-      const radius = width * 0.050;
+      const radius = width * 0.08;
+      const outerRadius = radius * 1.9;
       const baseRgb = isDark ? [255, 255, 255] : [28, 28, 28];
+      const softRgb = isDark ? [255, 184, 152] : [255, 145, 98];
+      const vividRgb = [255, 90, 31];
+      const dotRadius = 3.5;
 
       for (let i = 0; i < dots.length; i++) {
         const dot = dots[i];
 
-        // Pull back to origin at 3% per frame
+        // Pull back to origin & fade cursor-wake echo
         dot.x += (dot.ox - dot.x) * 0.05;
         dot.y += (dot.oy - dot.y) * 0.05;
+        dot.glow *= 0.93;
 
-        let proximity = 0;
         if (pointer.active) {
           const dx = dot.x - pointer.x;
           const dy = dot.y - pointer.y;
           const dist = Math.hypot(dx, dy);
 
           if (dist < radius && dist > 0.001) {
-            const strength = (1 - dist / radius) * 0.10;
+            const strength = (1 - dist / radius) * 0.1;
             dot.x += (dx / dist) * radius * strength;
             dot.y += (dy / dist) * radius * strength;
-            proximity = 1 - dist / radius;
+            dot.glow = Math.max(dot.glow, 0.45 + 0.55 * (1 - dist / radius));
+          } else if (dist < outerRadius) {
+            const halo = 0.45 * (1 - (dist - radius) / (outerRadius - radius));
+            dot.glow = Math.max(dot.glow, halo);
           }
         }
 
-        const r = Math.round(baseRgb[0] + (255 - baseRgb[0]) * proximity);
-        const g = Math.round(baseRgb[1] + (90 - baseRgb[1]) * proximity);
-        const b = Math.round(baseRgb[2] + (31 - baseRgb[2]) * proximity);
-        ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
+        let rgb = baseRgb;
+        if (dot.glow > 0.45) {
+          const t = Math.min(1, (dot.glow - 0.45) / 0.55);
+          rgb = [
+            Math.round(softRgb[0] + (vividRgb[0] - softRgb[0]) * t),
+            Math.round(softRgb[1] + (vividRgb[1] - softRgb[1]) * t),
+            Math.round(softRgb[2] + (vividRgb[2] - softRgb[2]) * t),
+          ];
+        } else if (dot.glow > 0.01) {
+          const t = dot.glow / 0.45;
+          rgb = [
+            Math.round(baseRgb[0] + (softRgb[0] - baseRgb[0]) * t),
+            Math.round(baseRgb[1] + (softRgb[1] - baseRgb[1]) * t),
+            Math.round(baseRgb[2] + (softRgb[2] - baseRgb[2]) * t),
+          ];
+        }
 
+        ctx.fillStyle = `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
         ctx.beginPath();
-        ctx.arc(dot.x, dot.y, 4, 0, Math.PI * 2);
+        ctx.arc(dot.x, dot.y, dotRadius, 0, Math.PI * 2);
         ctx.fill();
       }
     };
