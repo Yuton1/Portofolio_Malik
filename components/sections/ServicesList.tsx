@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 type ServiceItem = {
   number: string;
@@ -87,7 +87,7 @@ function ServiceRow({ item }: { item: ServiceItem }) {
         setHovered(false);
         setShift({ x: 0, y: 0 });
       }}
-      className="group relative grid items-center gap-6 overflow-hidden border-b border-black/10 py-8 transition-colors dark:border-white/10 md:grid-cols-[72px_1.05fr_1fr_auto] md:gap-8 md:py-10"
+      className="group relative grid items-center gap-6 border-b border-black/10 py-8 transition-colors dark:border-white/10 md:grid-cols-[72px_1.05fr_1fr_auto] md:gap-8 md:py-10"
     >
       {/* Number */}
       <span className="text-xs font-medium tabular-nums text-black/40 dark:text-white/40">
@@ -104,14 +104,16 @@ function ServiceRow({ item }: { item: ServiceItem }) {
         </p>
       </div>
 
-      {/* Center Preview Card (follows cursor slightly) */}
+      {/* Center Preview Card (pops up and follows cursor slightly) */}
       <div
         aria-hidden="true"
         style={{
-          transform: `translate3d(calc(-50% + ${shift.x}px), ${shift.y}px, 0)`,
+          transform: `translate3d(calc(-50% + ${shift.x}px), ${
+            shift.y + (hovered ? 0 : 28)
+          }px, 0) scale(${hovered ? 1 : 0.92})`,
         }}
-        className={`pointer-events-none absolute -bottom-3 left-[44%] z-10 hidden h-28 w-44 rounded-xl border border-white/15 bg-[#121212] p-3.5 shadow-2xl transition-all duration-300 ease-out lg:flex lg:flex-col lg:justify-between ${
-          hovered ? "scale-100 opacity-100" : "scale-95 opacity-0"
+        className={`pointer-events-none absolute bottom-2 left-[44%] z-20 hidden h-28 w-44 rounded-xl border border-white/15 bg-[#121212] p-3.5 shadow-2xl transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:flex lg:flex-col lg:justify-between ${
+          hovered ? "opacity-100" : "opacity-0"
         }`}
       >
         <div className="flex items-center justify-between">
@@ -150,22 +152,21 @@ function ServiceRow({ item }: { item: ServiceItem }) {
         </div>
       </div>
 
-      {/* Right Arrow Button */}
+      {/* Right Arrow Button (rotates smoothly from → to ↗) */}
       <div className="relative z-10 hidden md:flex">
-        <span className="flex h-11 w-11 items-center justify-center rounded-full border border-black/15 text-[#1c1c1c] transition-all duration-300 group-hover:border-transparent group-hover:bg-[#1c1c1c] group-hover:text-white dark:border-white/15 dark:text-white dark:group-hover:bg-white dark:group-hover:text-[#1c1c1c]">
-          <ArrowRight className="h-4 w-4 group-hover:hidden" />
-          <ArrowUpRight className="hidden h-4 w-4 group-hover:block" />
+        <span className="flex h-11 w-11 items-center justify-center rounded-full border border-black/15 text-[#1c1c1c] transition-colors duration-300 group-hover:border-transparent group-hover:bg-[#1c1c1c] group-hover:text-white dark:border-white/15 dark:text-white dark:group-hover:bg-white dark:group-hover:text-[#1c1c1c]">
+          <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:-rotate-45" />
         </span>
       </div>
 
-      {/* Cursor-Following "View" Circle (fill only, cursor remains visible) */}
+      {/* Cursor-Following "View" Circle (unclipped, cursor remains visible) */}
       <span
         aria-hidden="true"
         style={{
           left: cursor.x,
           top: cursor.y,
         }}
-        className={`pointer-events-none absolute z-20 hidden h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[#d9f93d] text-xs font-semibold text-[#1c1c1c] shadow-lg transition-opacity duration-200 md:flex ${
+        className={`pointer-events-none absolute z-30 hidden h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[#d9f93d] text-xs font-semibold text-[#1c1c1c] shadow-lg transition-opacity duration-200 md:flex ${
           hovered ? "scale-100 opacity-100" : "scale-75 opacity-0"
         }`}
       >
