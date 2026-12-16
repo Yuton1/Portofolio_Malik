@@ -8,13 +8,13 @@ export function IntroLoader() {
   const [isVisible, setIsVisible] = useState(true);
 
   useEffect(() => {
-    // Mengunci scroll selama intro berlangsung (2 detik)
+    // Mengunci scroll selama intro berlangsung (3 detik)
     document.body.style.overflow = "hidden";
 
     const timer = setTimeout(() => {
       setIsVisible(false);
       document.body.style.overflow = "";
-    }, 2000);
+    }, 3000);
 
     return () => {
       clearTimeout(timer);
@@ -36,25 +36,25 @@ export function IntroLoader() {
           initial={{ y: "0%" }}
           animate={{ y: "-100%" }}
           transition={{
-            delay: 1.15 + index * 0.06,
-            duration: 0.55,
+            // Mulai slide pada detik ke-1.85 setelah logo selesai fade-out
+            delay: 1.85 + index * 0.08,
+            duration: 0.75,
             ease: [0.76, 0, 0.24, 1],
           }}
           className="h-full flex-1 bg-[#1D1C1C]"
         />
       ))}
 
-      {/* Logo Pop Up & Pop Close */}
+      {/* Logo Fade In & Fade Out (Tanpa Pop Up) */}
       <motion.div
-        initial={{ scale: 0, opacity: 0 }}
+        initial={{ opacity: 0 }}
         animate={{
-          scale: [0, 1.12, 1, 0],
           opacity: [0, 1, 1, 0],
         }}
         transition={{
-          duration: 1.15,
-          times: [0, 0.35, 0.72, 1],
-          ease: [0.22, 1, 0.36, 1],
+          duration: 1.85,
+          times: [0, 0.3, 0.7, 1],
+          ease: "easeInOut",
         }}
         className="absolute inset-0 flex items-center justify-center"
       >
