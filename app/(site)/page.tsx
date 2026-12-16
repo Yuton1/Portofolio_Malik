@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
 import { Hero } from "@/components/sections/Hero";
+import { ClientMarquee } from "@/components/layout/ClientMarquee";
 import { FeaturedProjects } from "@/components/site/FeaturedProjects";
 import { ServicesList } from "@/components/sections/ServicesList";
 
@@ -9,6 +10,7 @@ export default function HomePage() {
   return (
     <main className="min-h-screen bg-white text-[#1c1c1c] transition-colors duration-300 dark:bg-[#1c1c1c] dark:text-white">
       <Hero />
+      <ClientMarquee />
       <FeaturedProjects />
       <section
         id="services"

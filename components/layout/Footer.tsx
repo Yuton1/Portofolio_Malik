@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { ClientMarquee } from "@/components/layout/ClientMarquee";
 
 const footerLinks = [
   { label: "HOME", href: "/" },
@@ -302,9 +301,7 @@ function MalikGravityDots() {
 
 export function Footer() {
   return (
-    <>
-      <ClientMarquee />
-      <footer
+    <footer
         className="
           overflow-hidden
           border-t border-black/10
@@ -355,6 +352,5 @@ export function Footer() {
         {/* BIG TYPOGRAPHY - GRAVITY WELL DOT MATRIX */}
         <MalikGravityDots />
       </footer>
-    </>
   );
 }
