@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 
+import { Hero } from "@/components/sections/Hero";
 import { FeaturedProjects } from "@/components/site/FeaturedProjects";
 
 export default function HomePage() {
@@ -9,90 +10,7 @@ export default function HomePage() {
       {/* =====================================================
           HERO
       ===================================================== */}
-      <section className="relative flex min-h-screen items-center overflow-hidden px-6 pb-20 pt-32 md:px-10">
-        {/* Decorative Circle */}
-        <div className="pointer-events-none absolute -right-40 -top-40 h-[500px] w-[500px] rounded-full border border-black/[0.04] dark:border-white/[0.04]" />
-
-        <div className="pointer-events-none absolute -right-20 -top-20 h-[300px] w-[300px] rounded-full border border-[#ff5a1f]/10" />
-
-        <div className="mx-auto w-full max-w-7xl">
-          <div className="max-w-5xl">
-            {/* Small Label */}
-            <p className="mb-6 text-sm uppercase tracking-[0.25em] text-[#ff5a1f]">
-              Graphic Designer & Visual Creator
-            </p>
-
-            {/* Main Heading */}
-            <h1 className="text-5xl font-bold leading-[0.95] tracking-tight sm:text-6xl md:text-8xl lg:text-9xl">
-              I create
-              <br />
-              <span className="text-black/30 dark:text-white/40">
-                visual
-              </span>{" "}
-              experiences.
-            </h1>
-
-            {/* Description */}
-            <p className="mt-8 max-w-2xl text-base leading-8 text-black/50 dark:text-white/50 md:text-lg">
-              Graphic designer focused on creating
-              visual identities, social media content,
-              posters, banners, and digital experiences
-              that communicate clearly and make an impact.
-            </p>
-
-            {/* CTA */}
-            <div className="mt-10 flex flex-wrap gap-4">
-              {/* Primary CTA */}
-              <Link
-                href="/work"
-                className="group inline-flex items-center gap-3 rounded-full bg-[#ff5a1f] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#ff6b36]"
-              >
-                View my work
-
-                <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
-              </Link>
-
-              {/* Secondary CTA */}
-              <Link
-                href="/contact"
-                className="
-                  inline-flex items-center
-                  rounded-full
-                  border border-black/10
-                  px-6 py-3
-                  text-sm font-medium
-                  text-black/70
-                  transition-all duration-300
-                  hover:border-black/30
-                  hover:text-black
-                  dark:border-white/10
-                  dark:text-white/70
-                  dark:hover:border-white/30
-                  dark:hover:text-white
-                "
-              >
-                Let's work together
-              </Link>
-            </div>
-          </div>
-
-          {/* Scroll Indicator */}
-          <div
-            className="
-              absolute bottom-10 left-6 hidden
-              items-center gap-3
-              text-xs uppercase tracking-[0.2em]
-              text-black/30
-              dark:text-white/30
-              md:flex
-            "
-          >
-            <ArrowDown className="h-4 w-4 animate-bounce" />
-
-            Scroll to explore
-          </div>
-        </div>
-      </section>
+      <Hero />
 
       {/* =====================================================
           FEATURED PROJECTS
