@@ -100,6 +100,8 @@ function MalikGravityDots() {
     let height = 0;
     let rafId: number | null = null;
     let started = false;
+    let cancelled = false;
+    let isDark = document.documentElement.classList.contains("dark");
     const pointer = { x: -9999, y: -9999, active: false };
 
     const buildDots = () => {
@@ -112,19 +114,41 @@ function MalikGravityDots() {
       canvas.height = height * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      // Sample "MALIK" on an offscreen canvas to generate 8px dot origins
+      // Sample "MALIK" in Poppins Bold scaled edge-to-edge (left, right, bottom)
       const offscreen = document.createElement("canvas");
       offscreen.width = width;
       offscreen.height = height;
       const offCtx = offscreen.getContext("2d");
       if (!offCtx) return;
 
-      const fontSize = Math.min(width * 0.31, height * 0.92);
+      const poppinsVar = getComputedStyle(document.body)
+        .getPropertyValue("--font-poppins")
+        .trim();
+      const fontFamily = poppinsVar || "Poppins, sans-serif";
+      const baseSize = 200;
+
       offCtx.fillStyle = "#ffffff";
       offCtx.textAlign = "center";
-      offCtx.textBaseline = "middle";
-      offCtx.font = `700 ${fontSize}px sans-serif`;
-      offCtx.fillText("MALIK", width / 2, height * 0.54);
+      offCtx.textBaseline = "alphabetic";
+      if ("letterSpacing" in offCtx) {
+        (offCtx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "-0.06em";
+      }
+      offCtx.font = `700 ${baseSize}px ${fontFamily}`;
+
+      const metrics = offCtx.measureText("Malik");
+      const textW = Math.max(1, metrics.width);
+      const ascent = metrics.actualBoundingBoxAscent || baseSize * 0.72;
+      const descent = metrics.actualBoundingBoxDescent || 0;
+      const textH = Math.max(1, ascent + descent);
+
+      const scaleX = (width * 0.99) / textW;
+      const scaleY = (height * 0.96) / textH;
+
+      offCtx.save();
+      offCtx.translate(width / 2, height - descent * scaleY - 2);
+      offCtx.scale(scaleX, scaleY);
+      offCtx.fillText("MALIK", 0, 0);
+      offCtx.restore();
 
       const imageData = offCtx.getImageData(0, 0, width, height).data;
       const spacing = 10;
@@ -145,6 +169,7 @@ function MalikGravityDots() {
     const drawFrame = () => {
       ctx.clearRect(0, 0, width, height);
       const radius = width * 0.1;
+      const baseRgb = isDark ? [255, 255, 255] : [28, 28, 28];
 
       for (let i = 0; i < dots.length; i++) {
         const dot = dots[i];
@@ -167,10 +192,10 @@ function MalikGravityDots() {
           }
         }
 
-        // Interpolate from white (255,255,255) to #ff5a1f (255,90,31) near cursor
-        const g = Math.round(255 - 165 * proximity);
-        const b = Math.round(255 - 224 * proximity);
-        ctx.fillStyle = `rgb(255, ${g}, ${b})`;
+        const r = Math.round(baseRgb[0] + (255 - baseRgb[0]) * proximity);
+        const g = Math.round(baseRgb[1] + (90 - baseRgb[1]) * proximity);
+        const b = Math.round(baseRgb[2] + (31 - baseRgb[2]) * proximity);
+        ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
 
         ctx.beginPath();
         ctx.arc(dot.x, dot.y, 4, 0, Math.PI * 2);
@@ -204,6 +229,21 @@ function MalikGravityDots() {
     buildDots();
     drawFrame();
 
+    document.fonts?.ready.then(() => {
+      if (cancelled) return;
+      buildDots();
+      if (!started) drawFrame();
+    });
+
+    const themeObserver = new MutationObserver(() => {
+      isDark = document.documentElement.classList.contains("dark");
+      if (!started) drawFrame();
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+
     const observer = new ResizeObserver(() => {
       buildDots();
       if (!started) drawFrame();
@@ -215,6 +255,8 @@ function MalikGravityDots() {
     canvas.addEventListener("pointerleave", handlePointerLeave);
 
     return () => {
+      cancelled = true;
+      themeObserver.disconnect();
       observer.disconnect();
       canvas.removeEventListener("pointermove", handlePointerMove);
       canvas.removeEventListener("pointerenter", handlePointerMove);
