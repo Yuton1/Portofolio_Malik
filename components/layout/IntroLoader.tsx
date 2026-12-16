@@ -29,23 +29,22 @@ export function IntroLoader() {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-[9999] flex overflow-hidden"
     >
-      {/* 6 Kotak Persegi Panjang Vertikal */}
+      {/* 6 Kotak Persegi Panjang Vertikal (Mengikuti Tema Light/Dark) */}
       {Array.from({ length: 6 }).map((_, index) => (
         <motion.div
           key={index}
           initial={{ y: "0%" }}
           animate={{ y: "-100%" }}
           transition={{
-            // Mulai slide pada detik ke-1.85 setelah logo selesai fade-out
             delay: 1.85 + index * 0.08,
             duration: 0.75,
             ease: [0.76, 0, 0.24, 1],
           }}
-          className="h-full flex-1 bg-[#1D1C1C]"
+          className="h-full flex-1 bg-white dark:bg-[#1D1C1C]"
         />
       ))}
 
-      {/* Logo Fade In & Fade Out (Tanpa Pop Up) */}
+      {/* Logo Fade In & Fade Out */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{
