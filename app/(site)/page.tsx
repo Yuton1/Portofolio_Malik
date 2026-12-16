@@ -45,10 +45,6 @@ export default function HomePage() {
       </section>
 
       <ProcessRoadmap />
-
-      {/* =====================================================
-          CTA
-      ===================================================== */}
       <section
         className="
           border-t border-black/10
