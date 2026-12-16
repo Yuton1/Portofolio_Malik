@@ -7,19 +7,8 @@ import { FeaturedProjects } from "@/components/site/FeaturedProjects";
 export default function HomePage() {
   return (
     <main className="min-h-screen bg-white text-[#1c1c1c] transition-colors duration-300 dark:bg-[#1c1c1c] dark:text-white">
-      {/* =====================================================
-          HERO
-      ===================================================== */}
       <Hero />
-
-      {/* =====================================================
-          FEATURED PROJECTS
-      ===================================================== */}
       <FeaturedProjects />
-
-      {/* =====================================================
-          SERVICES
-      ===================================================== */}
       <section
         id="services"
         className="
