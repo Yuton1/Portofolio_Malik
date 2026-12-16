@@ -3,6 +3,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { IntroLoader } from "@/components/layout/IntroLoader";
 import { Footer } from "@/components/layout/Footer";
 import { ThemeProvider } from "@/components/theme-provider";
+import { SmoothScrollProvider } from "@/components/layout/SmoothScrollProvider";
 
 export default function SiteLayout({
   children,
@@ -20,7 +21,7 @@ export default function SiteLayout({
 
         <main>
           <Suspense fallback={<div className="min-h-screen" />}>
-            {children}
+            <SmoothScrollProvider>{children}</SmoothScrollProvider>
           </Suspense>
         </main>
 
