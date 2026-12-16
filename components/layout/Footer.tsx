@@ -168,15 +168,15 @@ function MalikGravityDots() {
 
     const drawFrame = () => {
       ctx.clearRect(0, 0, width, height);
-      const radius = width * 0.1;
+      const radius = width * 0.050;
       const baseRgb = isDark ? [255, 255, 255] : [28, 28, 28];
 
       for (let i = 0; i < dots.length; i++) {
         const dot = dots[i];
 
         // Pull back to origin at 3% per frame
-        dot.x += (dot.ox - dot.x) * 0.03;
-        dot.y += (dot.oy - dot.y) * 0.03;
+        dot.x += (dot.ox - dot.x) * 0.05;
+        dot.y += (dot.oy - dot.y) * 0.05;
 
         let proximity = 0;
         if (pointer.active) {
@@ -185,7 +185,7 @@ function MalikGravityDots() {
           const dist = Math.hypot(dx, dy);
 
           if (dist < radius && dist > 0.001) {
-            const strength = (1 - dist / radius) * 0.03;
+            const strength = (1 - dist / radius) * 0.10;
             dot.x += (dx / dist) * radius * strength;
             dot.y += (dy / dist) * radius * strength;
             proximity = 1 - dist / radius;
