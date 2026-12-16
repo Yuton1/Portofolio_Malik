@@ -13,6 +13,10 @@ export type FolderProject = {
   images: string[];
 };
 
+const FOLDER_MASK_URL = `url("data:image/svg+xml,${encodeURIComponent(
+  "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path fill='black' d='M0 10 Q0 0 6 0 L40 0 C46 0 48 16 56 16 L94 16 Q100 16 100 26 L100 90 Q100 100 94 100 L6 100 Q0 100 0 90 Z'/></svg>"
+)}")`;
+
 const CARD_SLOTS = [
   {
     key: "left",
@@ -47,15 +51,6 @@ export function FolderProjectCard({
       href={`/project/${project.slug}`}
       className="group relative block overflow-hidden rounded-3xl bg-[#f5f5f5] p-6 pt-10 transition-colors duration-300 dark:bg-[#242424] sm:p-10 sm:pt-14"
     >
-      {/* Shared clip-path for the folder-tab notch */}
-      <svg className="pointer-events-none absolute h-0 w-0" aria-hidden="true">
-        <defs>
-          <clipPath id="folder-flap-clip" clipPathUnits="objectBoundingBox">
-            <path d="M 0 0.10 Q 0 0 0.06 0 L 0.40 0 C 0.46 0 0.48 0.16 0.56 0.16 L 0.94 0.16 Q 1 0.16 1 0.26 L 1 0.90 Q 1 1 0.94 1 L 0.06 1 Q 0 1 0 0.90 Z" />
-          </clipPath>
-        </defs>
-      </svg>
-
       <div className="relative mx-auto max-w-[460px] pt-16 sm:pt-20">
         {/* Back Folder Plate */}
         <div
@@ -94,7 +89,14 @@ export function FolderProjectCard({
 
         {/* Frosted-Glass Folder Front Flap */}
         <div
-          style={{ clipPath: "url(#folder-flap-clip)" }}
+          style={{
+            maskImage: FOLDER_MASK_URL,
+            WebkitMaskImage: FOLDER_MASK_URL,
+            maskSize: "100% 100%",
+            WebkitMaskSize: "100% 100%",
+            maskRepeat: "no-repeat",
+            WebkitMaskRepeat: "no-repeat",
+          }}
           className="relative z-30 flex min-h-[210px] flex-col justify-between bg-white/70 p-6 backdrop-blur-2xl transition-colors duration-300 dark:bg-[#1c1c1c]/75 sm:min-h-[235px] sm:p-7"
         >
           {/* Subtle top highlight */}
